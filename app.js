@@ -7,6 +7,7 @@
 const CFG_KEY = "bm.cfg";
 const CACHE_KEY = "bm.boxes";   // 暗号のまま保存（電波がないときに使う）
 const NAMES = ["events", "money", "habits"];
+const APP_V = 4;   // index.html の ?v= と同じ数にする
 const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
 
 const $ = (id) => document.getElementById(id);
@@ -73,7 +74,21 @@ async function openBox(b) {
   return b && b.box ? BaseCrypto.open(b.box, CFG.p) : null;
 }
 
+// 新しい版が出ていたら、画面ごと読み直す（GitHub は画面を 10 分ほど取っておくので、別の URL にして取りに行く）
+async function checkNewVersion() {
+  try {
+    const h = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
+    const m = h.match(/app\.js\?v=(\d+)/);
+    if (m && Number(m[1]) > APP_V) {
+      location.replace("./?v=" + m[1]);
+      return true;
+    }
+  } catch (e) { /* 電波がないときはそのまま */ }
+  return false;
+}
+
 async function load() {
+  if (await checkNewVersion()) return;
   $("status").textContent = "読みこみ中…";
   let fromCache = false;
   try {
