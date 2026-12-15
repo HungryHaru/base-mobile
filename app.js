@@ -7,7 +7,7 @@
 const CFG_KEY = "bm.cfg";
 const CACHE_KEY = "bm.boxes";   // 暗号のまま保存（電波がないときに使う）
 const NAMES = ["events", "money", "habits"];
-const APP_V = 5;   // index.html の ?v= と同じ数にする
+const APP_V = 6;   // index.html の ?v= と同じ数にする
 const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
 
 const $ = (id) => document.getElementById(id);
