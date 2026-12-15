@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- 読みこむのは自分の場所の物だけ。通信してよいのは Google の入口だけ -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="基地">
+  <meta name="theme-color" content="#1f2a44">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="style.css?v=1">
+  <title>基地</title>
+</head>
+<body>
+  <!-- はじめの設定（合言葉を入れる） -->
+  <section id="setup" hidden>
+    <h1>はじめの設定</h1>
+    <p>アキから受け取った「設定コード」を貼り付けてください。</p>
+    <textarea id="setup-code" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <button id="setup-save" type="button">保存する</button>
+    <p id="setup-msg" class="msg"></p>
+  </section>
+
+  <!-- ふだんの画面 -->
+  <main id="app" hidden>
+    <header class="top">
+      <h1 id="title">予定</h1>
+      <button id="reload" type="button" aria-label="読み直す">↻</button>
+    </header>
+    <p id="status" class="msg"></p>
+
+    <section id="tab-events" class="tab"></section>
+    <section id="tab-money" class="tab" hidden></section>
+
+    <nav class="tabbar">
+      <button type="button" data-tab="events" class="on">📅<span>予定</span></button>
+      <button type="button" data-tab="money">💴<span>お金</span></button>
+      <button type="button" data-tab="settings">⚙<span>設定</span></button>
+    </nav>
+
+    <section id="tab-settings" class="tab" hidden>
+      <p>最後に読みこんだ時刻と、Google 側に写された時刻が出ます。</p>
+      <p id="sync-info" class="msg"></p>
+      <button id="forget" type="button" class="danger">この iPhone から合言葉を消す</button>
+      <p class="small">2 回押すと消えます。なくしたときは、PC のアキに合言葉を変えてもらってください。</p>
+    </section>
+  </main>
+
+  <script src="crypto.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
