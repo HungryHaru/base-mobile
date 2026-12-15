@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- 読みこむのは自分の場所の物だけ。通信してよいのは Google の入口だけ -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="基地">
-  <meta name="theme-color" content="#1f2a44">
+  <meta name="theme-color" content="#0f380f">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <title>基地</title>
 </head>
 <body>
@@ -46,8 +46,8 @@
         <label>日付<input id="mf-date" type="date"></label>
         <div class="kinds">
           <label><input type="radio" name="mf-kind" value="none" checked>ふつう</label>
-          <label><input type="radio" name="mf-kind" value="med">🏥 医療（別枠）</label>
-          <label><input type="radio" name="mf-kind" value="car">🚗 車（別枠）</label>
+          <label><input type="radio" name="mf-kind" value="med">医療（別枠）</label>
+          <label><input type="radio" name="mf-kind" value="car">車（別枠）</label>
         </div>
         <button id="mf-save" type="button">足す</button>
         <p id="mf-msg" class="msg"></p>
@@ -57,10 +57,10 @@
     <section id="tab-habits" class="tab" hidden></section>
 
     <nav class="tabbar">
-      <button type="button" data-tab="events" class="on">📅<span>予定</span></button>
-      <button type="button" data-tab="money">💴<span>お金</span></button>
-      <button type="button" data-tab="habits">✅<span>習慣</span></button>
-      <button type="button" data-tab="settings">⚙<span>設定</span></button>
+      <button type="button" data-tab="events" class="on">予定</button>
+      <button type="button" data-tab="money">お金</button>
+      <button type="button" data-tab="habits">習慣</button>
+      <button type="button" data-tab="settings">設定</button>
     </nav>
 
     <section id="tab-settings" class="tab" hidden>
@@ -71,7 +71,7 @@
     </section>
   </main>
 
-  <script src="crypto.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="crypto.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

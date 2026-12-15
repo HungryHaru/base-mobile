@@ -7,7 +7,7 @@
 const CFG_KEY = "bm.cfg";
 const CACHE_KEY = "bm.boxes";   // 暗号のまま保存（電波がないときに使う）
 const NAMES = ["events", "money", "habits"];
-const APP_V = 4;   // index.html の ?v= と同じ数にする
+const APP_V = 5;   // index.html の ?v= と同じ数にする
 const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
 
 const $ = (id) => document.getElementById(id);
@@ -241,7 +241,7 @@ function renderToday(events, habits) {
     li.append(el("span", "tm", b.kind === "fix" || b.kind === "event" ? fmtHM(b.s) : ""));
     const body = el("span", "bd");
     if (b === cur) body.append(el("span", "now-tag", "いま"));
-    body.append(el("span", "", (b.kind === "event" ? "📌 " : "") + b.title));
+    body.append(el("span", "", (b.kind === "event" ? "！ " : "") + b.title));
     if (b.kind === "free" && b.e > b.s) body.append(el("span", "dur", durText(b.e - b.s)));
     li.append(body);
     ul.append(li);
@@ -366,8 +366,8 @@ function renderMoney(money) {
   // 別枠（今月）
   const sumMonth = (f) => items.filter((x) => x.date.startsWith(month) && f(x)).reduce((s, x) => s + (Number(x.amt) || 0), 0);
   const extra = el("div", "card");
-  extra.append(el("div", "row", "🏥 医療（別枠・今月）　" + yen(sumMonth((x) => x.med))));
-  extra.append(el("div", "row", "🚗 車（別枠・今月）　" + yen(sumMonth((x) => x.car)) + " / " + yen(carBudget)));
+  extra.append(el("div", "row", "◆ 医療（別枠・今月）　" + yen(sumMonth((x) => x.med))));
+  extra.append(el("div", "row", "◆ 車（別枠・今月）　" + yen(sumMonth((x) => x.car)) + " / " + yen(carBudget)));
   box.append(extra);
 
   // 今週の一覧（新しい順）。消すは 2 回押す
@@ -376,7 +376,7 @@ function renderMoney(money) {
   for (const x of week.slice().sort((a, b) => b.date.localeCompare(a.date))) {
     const r = el("div", "card item");
     r.append(el("span", "date", dayLabel(x.date)));
-    r.append(el("span", "memo", (x.med ? "🏥 " : x.car ? "🚗 " : "") + (x.memo || "")));
+    r.append(el("span", "memo", (x.med ? "［医］" : x.car ? "［車］" : "") + (x.memo || "")));
     r.append(el("span", "amt", yen(Number(x.amt) || 0)));
     const del = el("button", "del", "×");
     del.type = "button";
@@ -526,10 +526,10 @@ function renderHabits(habits) {
     const on = v.did.has(d.id);
     const c = el("div", "card hb" + (on ? " done" : ""));
     const head = el("div", "hb-head");
-    head.append(el("span", "hb-name", (on ? "✅ " : "") + d.name));
+    head.append(el("span", "hb-name", (on ? "★ " : "") + d.name));
     if (on && v.lv[d.id]) head.append(el("span", "hb-lv", LV_NAME[v.lv[d.id]]));
     c.append(head);
-    if (d.when) c.append(el("div", "hb-when", "⏰ " + d.when));
+    if (d.when) c.append(el("div", "hb-when", "◆ " + d.when));
     if (d.kind === "view") {
       c.append(el("div", "small", on ? "今日は見ました（本数は PC で記録）" : "動画の本数で決まるので、PC で記録します"));
     } else {
@@ -561,7 +561,7 @@ function renderHabits(habits) {
     x.setDate(x.getDate() - i);
     days.push(ymd(x));
   }
-  box.append(el("h2", "day", "この 7 日"));
+  box.append(el("h2", "day", "この 7 日の きろく"));
   const table = el("table", "hb-week");
   const tr0 = el("tr");
   tr0.append(el("th", "", ""));
@@ -574,7 +574,7 @@ function renderHabits(habits) {
     for (const ds of days) {
       const has = dayView(habits, ds).did.has(d.id);
       if (has) cnt++;
-      tr.append(el("td", has ? "dot on" : "dot", has ? "●" : "·"));
+      tr.append(el("td", has ? "dot on" : "dot", has ? "■" : "□"));
     }
     table.append(tr);
   }
@@ -584,14 +584,19 @@ function renderHabits(habits) {
 
 async function setMark(id, value) {
   const date = ymd(new Date());
-  msg("status", "保存中…");
+  const def = ((DATA.habits && DATA.habits.defs) || []).find((d) => d.id === id);
+  const name = def ? def.name.replace(/（.*）$/, "") : id;
+  msg("status", "セーブ中…");
   try {
     await updateBox("habits", (d) => {
       d.marks = d.marks || {};
       d.marks[date] = d.marks[date] || {};
       d.marks[date][id] = { v: value, at: new Date().toISOString() };
     }, renderHabits);
-    msg("status", "");
+    msg("status", value === 0 ? name + " を とりけした。"
+      : def && def.kind === "chk" ? name + "：クリア！"
+      : name + " の " + LV_NAME[value] + " を クリアした！");
+    setTimeout(() => { if (/クリア|とりけし/.test($("status").textContent)) msg("status", ""); }, 4000);
   } catch (e) {
     msg("status", e.message);
   }

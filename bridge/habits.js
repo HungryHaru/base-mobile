@@ -87,4 +87,4 @@ function slimDays(days, todayYmd, n = 14) {
   return out;
 }
 
-module.exports = { extractDefs, applyMarks, slimDays, ORDER };
+module.exports = { extractDefs, applyMarks, applyMark, slimDays, ORDER };
