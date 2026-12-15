@@ -1,4 +1,4 @@
-// スマホ版 秘密基地（段階 2：予定・今日の時間割・お金の書きこみ）
+// スマホ版 秘密基地（段階 3：予定・今日の時間割・お金・習慣の書きこみ）
 // データは Google の入口から「暗号の固まり」で受け取り、この iPhone の中で開く。
 // 書くときも、この iPhone の中で暗号にしてから送る。
 // 画面に文字を出すときは textContent だけを使う（HTML として入れない＝悪いコードを動かさない）。
@@ -104,27 +104,29 @@ function renderAll() {
   renderToday(DATA.events, DATA.habits);
   renderEvents(DATA.events);
   renderMoney(DATA.money);
+  renderHabits(DATA.habits);
 }
 
-// お金の箱を書きかえる。ほかの人（橋渡し）と同時に書いたら、読み直してもう一度やる
-async function updateMoney(change) {
+// 箱を書きかえる。ほかの人（橋渡し）と同時に書いたら、読み直してもう一度やる
+async function updateBox(name, change, render) {
   for (let i = 0; i < 3; i++) {
-    const cur = (await fetchBoxes(["money"])).money;
-    const data = (await openBox(cur)) || { items: [] };
+    const cur = (await fetchBoxes([name]))[name];
+    const data = (await openBox(cur)) || {};
     change(data);
     const box = await BaseCrypto.seal(data, CFG.p, cur.box && cur.box.salt);
-    const w = await call({ action: "put", name: "money", box, baseRev: cur.rev });
+    const w = await call({ action: "put", name, box, baseRev: cur.rev });
     if (w.ok) {
-      BOXES.money = { rev: w.rev, box };
-      DATA.money = data;
+      BOXES[name] = { rev: w.rev, box };
+      DATA[name] = data;
       localStorage.setItem(CACHE_KEY, JSON.stringify(BOXES));
-      renderMoney(data);
+      render(data);
       return;
     }
     if (w.error !== "conflict") throw new Error("書けませんでした（" + w.error + "）");
   }
   throw new Error("混み合っていて書けませんでした。少し待ってもう一度");
 }
+const updateMoney = (change) => updateBox("money", change, renderMoney);
 
 // ---- 日付 ----
 
@@ -333,6 +335,19 @@ function renderMoney(money) {
   head.append(bar);
   box.append(head);
 
+  // 今日つかってよい額＝（週の目安 − 昨日までの分）÷ 今週の残りの日数（今日を入れる）
+  const todayY = ymd(now);
+  const daysLeft = 7 - ((now.getDay() + 6) % 7);
+  const usedBefore = week.filter((x) => isNormal(x) && x.date < todayY).reduce((s, x) => s + (Number(x.amt) || 0), 0);
+  const usedToday = used - usedBefore;
+  const perDay = Math.max(0, Math.floor((budget - usedBefore) / daysLeft));
+  const todayLeft = perDay - usedToday;
+  const td = el("div", "card money-today");
+  td.append(el("div", "label", "今日つかってよい額（今週の残りを " + daysLeft + " 日で割った分）"));
+  td.append(el("div", todayLeft < 0 ? "big over" : "big", (todayLeft < 0 ? "こえた " : "あと ") + yen(Math.abs(todayLeft))));
+  td.append(el("div", "sub", "今日 " + yen(usedToday) + " / " + yen(perDay)));
+  box.append(td);
+
   // 別枠（今月）
   const sumMonth = (f) => items.filter((x) => x.date.startsWith(month) && f(x)).reduce((s, x) => s + (Number(x.amt) || 0), 0);
   const extra = el("div", "card");
@@ -439,10 +454,138 @@ function msg(id, text) {
   $(id).textContent = text;
 }
 
+// ---- 画面：習慣 ----
+// 記録の形は PC の秘密基地と同じ（did＝やった物、lv＝床 1・中 2・大 3）。
+// スマホで押した物は marks に入り、次の同期で PC の秘密基地に入る（それまでは marks を上に重ねて見せる）
+
+const LV_NAME = ["", "床", "中", "大"];
+
+// その日の記録に、まだ PC に入っていない印を重ねる
+function dayView(habits, date) {
+  const base = ((habits.days || {})[date]) || { did: [], lv: {} };
+  const did = new Set(base.did || []);
+  const lv = { ...(base.lv || {}) };
+  const marks = ((habits.marks || {})[date]) || {};
+  for (const [id, m] of Object.entries(marks)) {
+    if (m.v > 0) { did.add(id); if (m.v <= 3) lv[id] = m.v; } else { did.delete(id); delete lv[id]; }
+  }
+  return { did, lv, pending: Object.keys(marks).length };
+}
+
+function renderHabits(habits) {
+  const box = $("tab-habits");
+  box.replaceChildren();
+  const defs = (habits && habits.defs) || [];
+  if (!defs.length) {
+    box.append(el("p", "empty", "まだ写されていません（次の同期で出ます）"));
+    return;
+  }
+  const today = ymd(new Date());
+  const v = dayView(habits, today);
+  const countable = defs.filter((d) => d.kind !== "chk");
+  const done = countable.filter((d) => v.did.has(d.id)).length;
+
+  box.append(el("h2", "day today", "今日 " + dayLabel(today) + "　できた " + done + " / " + countable.length));
+  box.append(el("p", "small hb-hint", "床（いちばん小さい段階）だけで合格。同じ段階をもう一度押すと取り消し。"));
+
+  // 朝の物（押すだけ）
+  const morning = defs.filter((d) => d.kind === "chk");
+  if (morning.length) {
+    const c = el("div", "card hb-morning");
+    c.append(el("div", "hb-name", "朝のくさり"));
+    const row = el("div", "hb-chks");
+    for (const d of morning) {
+      const on = v.did.has(d.id);
+      const b = el("button", "hb-chk" + (on ? " on" : ""), (on ? "✓ " : "") + d.name);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(on));
+      b.onclick = () => setMark(d.id, on ? 0 : 1);
+      row.append(b);
+    }
+    c.append(row);
+    box.append(c);
+  }
+
+  // 段階のある習慣
+  for (const d of defs.filter((x) => x.kind !== "chk")) {
+    const on = v.did.has(d.id);
+    const c = el("div", "card hb" + (on ? " done" : ""));
+    const head = el("div", "hb-head");
+    head.append(el("span", "hb-name", (on ? "✅ " : "") + d.name));
+    if (on && v.lv[d.id]) head.append(el("span", "hb-lv", LV_NAME[v.lv[d.id]]));
+    c.append(head);
+    if (d.when) c.append(el("div", "hb-when", "⏰ " + d.when));
+    if (d.kind === "view") {
+      c.append(el("div", "small", on ? "今日は見ました（本数は PC で記録）" : "動画の本数で決まるので、PC で記録します"));
+    } else {
+      const seg = el("div", "hb-seg");
+      d.lv.forEach((label, i) => {
+        const n = i + 1;
+        const sel = v.lv[d.id] === n || (on && !v.lv[d.id] && n === 1);
+        const b = el("button", "lv" + n + (sel ? " on" : ""));
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(sel));
+        b.append(el("b", "", LV_NAME[n]), el("span", "", label));
+        b.onclick = () => setMark(d.id, sel ? 0 : n);
+        seg.append(b);
+      });
+      c.append(seg);
+      if (d.alt) {
+        const alt = el("details", "steps");
+        alt.append(el("summary", "", "できない日は"), el("div", "small", d.alt + "（床として押してよい）"));
+        c.append(alt);
+      }
+    }
+    box.append(c);
+  }
+
+  // この 7 日（●＝やった）
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const x = new Date();
+    x.setDate(x.getDate() - i);
+    days.push(ymd(x));
+  }
+  box.append(el("h2", "day", "この 7 日"));
+  const table = el("table", "hb-week");
+  const tr0 = el("tr");
+  tr0.append(el("th", "", ""));
+  for (const ds of days) tr0.append(el("th", ds === today ? "today" : "", String(parseYmd(ds).getDate())));
+  table.append(tr0);
+  for (const d of defs) {
+    const tr = el("tr");
+    tr.append(el("td", "nm", d.name.replace(/（.*）$/, "")));
+    let cnt = 0;
+    for (const ds of days) {
+      const has = dayView(habits, ds).did.has(d.id);
+      if (has) cnt++;
+      tr.append(el("td", has ? "dot on" : "dot", has ? "●" : "·"));
+    }
+    table.append(tr);
+  }
+  box.append(table);
+  if (v.pending) box.append(el("p", "small", "スマホで押した " + v.pending + " つは、次の同期で PC の秘密基地に入ります"));
+}
+
+async function setMark(id, value) {
+  const date = ymd(new Date());
+  msg("status", "保存中…");
+  try {
+    await updateBox("habits", (d) => {
+      d.marks = d.marks || {};
+      d.marks[date] = d.marks[date] || {};
+      d.marks[date][id] = { v: value, at: new Date().toISOString() };
+    }, renderHabits);
+    msg("status", "");
+  } catch (e) {
+    msg("status", e.message);
+  }
+}
+
 // ---- タブ ----
 
 function setupTabs() {
-  const names = { events: "予定", money: "お金", settings: "設定" };
+  const names = { events: "予定", money: "お金", habits: "習慣", settings: "設定" };
   for (const b of document.querySelectorAll(".tabbar button")) {
     b.onclick = () => {
       for (const x of document.querySelectorAll(".tabbar button")) x.classList.toggle("on", x === b);
