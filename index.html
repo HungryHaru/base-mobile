@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#1f2a44">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
   <title>基地</title>
 </head>
 <body>
@@ -34,8 +34,26 @@
     </header>
     <p id="status" class="msg"></p>
 
-    <section id="tab-events" class="tab"></section>
-    <section id="tab-money" class="tab" hidden></section>
+    <section id="tab-events" class="tab">
+      <div id="today"></div>
+      <div id="tab-events-list"></div>
+    </section>
+    <section id="tab-money" class="tab" hidden>
+      <div class="card form">
+        <div class="form-title">使ったお金を足す</div>
+        <label>金額（円）<input id="mf-amt" type="number" inputmode="numeric" min="1" max="999999" placeholder="1200"></label>
+        <label>何に使った？<input id="mf-memo" type="text" maxlength="100" placeholder="ラーメン"></label>
+        <label>日付<input id="mf-date" type="date"></label>
+        <div class="kinds">
+          <label><input type="radio" name="mf-kind" value="none" checked>ふつう</label>
+          <label><input type="radio" name="mf-kind" value="med">🏥 医療（別枠）</label>
+          <label><input type="radio" name="mf-kind" value="car">🚗 車（別枠）</label>
+        </div>
+        <button id="mf-save" type="button">足す</button>
+        <p id="mf-msg" class="msg"></p>
+      </div>
+      <div id="tab-money-view"></div>
+    </section>
 
     <nav class="tabbar">
       <button type="button" data-tab="events" class="on">📅<span>予定</span></button>
@@ -44,14 +62,14 @@
     </nav>
 
     <section id="tab-settings" class="tab" hidden>
-      <p>最後に読みこんだ時刻と、Google 側に写された時刻が出ます。</p>
+      <p>最後に読みこんだ時刻と、PC から写した時刻が出ます。</p>
       <p id="sync-info" class="msg"></p>
       <button id="forget" type="button" class="danger">この iPhone から合言葉を消す</button>
       <p class="small">2 回押すと消えます。なくしたときは、PC のアキに合言葉を変えてもらってください。</p>
     </section>
   </main>
 
-  <script src="crypto.js?v=1"></script>
-  <script src="app.js?v=1"></script>
+  <script src="crypto.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

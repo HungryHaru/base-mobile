@@ -83,3 +83,31 @@ button#setup-save, button.danger {
   background: var(--accent); color: #fff;
 }
 button.danger { background: var(--red); }
+
+/* 今日の時間割 */
+h2.section { font-size: 16px; margin: 20px 4px 4px; }
+ul.sched { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+ul.sched li { display: flex; gap: 10px; padding: 7px 12px; border-bottom: 1px solid var(--line); font-size: 15px; }
+ul.sched li:last-child { border-bottom: 0; }
+ul.sched .tm { width: 44px; flex: none; color: var(--sub); font-variant-numeric: tabular-nums; }
+ul.sched .bd { flex: 1; }
+ul.sched li.free { color: var(--sub); }
+ul.sched li.fix { font-weight: 600; }
+ul.sched li.event { background: #fff6e0; font-weight: 700; }
+ul.sched li.event .tm { color: var(--orange); font-weight: 700; }
+ul.sched li.now { background: #e6f2f7; }
+ul.sched .now-tag { background: var(--accent); color: #fff; border-radius: 6px; font-size: 11px; padding: 1px 6px; margin-right: 6px; }
+ul.sched .dur { color: var(--sub); font-size: 12px; margin-left: 6px; }
+
+/* お金の入力 */
+.form .form-title { font-weight: 700; margin-bottom: 6px; }
+.form label { display: block; font-size: 14px; color: var(--sub); margin: 6px 0; }
+.form input[type=number], .form input[type=text], .form input[type=date] {
+  display: block; width: 100%; font-size: 16px; padding: 8px; margin-top: 2px;
+  border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink);
+}
+.form .kinds { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.form .kinds label { display: flex; align-items: center; gap: 4px; color: var(--ink); }
+button#mf-save { margin-top: 8px; width: 100%; padding: 12px; font-size: 16px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; }
+button#mf-save:disabled { opacity: .5; }
+.item .del { background: none; border: 0; color: var(--sub); font-size: 16px; padding: 0 4px; white-space: nowrap; }
